@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Букет емоцій</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#f8f7f4;
+}
+
+.container{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:30px;
+    padding:20px;
+}
+
+.emotions{
+    width:280px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.emotion-btn{
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:#C0EB00;
+    cursor:pointer;
+    font-size:16px;
+    transition:.2s;
+}
+
+.emotion-btn:hover{
+    transform:scale(1.03);
+}
+
+#scene{
+    position:relative;
+    width:650px;
+    height:700px;
+}
+
+#vase{
+    position:absolute;
+    bottom:0;
+    left:0%;
+    transform:translateX(-0%);
+    width:300px;
+    z-index:10;
+}
+
+.flower{
+    position:absolute;
+    transform-origin:bottom center;
+    pointer-events:none;
+}
+
+.flower.grow{
+    animation:grow 1.2s ease-out forwards;
+}
+
+@keyframes grow{
+    0%{opacity:0; transform:scale(.1) translateY(80px);}
+    100%{opacity:1; transform:scale(1) translateY(0);}
+}
+
+h2{
+    text-align:center;
+    color:#444;
+}
+
+#message{
+    text-align:center;
+    margin-top:10px;
+    font-size:18px;
+    color:#444;
+}
+
+.counter{
+    text-align:center;
+    margin-top:5px;
+    color:#666;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🌸 Оберіть емоції та створіть свій унікальний букет 🌷</h2>
+
+<div class="container">
+
+<div class="emotions">
+
+<button class="emotion-btn" onclick="addFlower('joy')">Радість</button>
+<button class="emotion-btn" onclick="addFlower('surprise')">Подив</button>
+<button class="emotion-btn" onclick="addFlower('love')">Любов</button>
+<button class="emotion-btn" onclick="addFlower('playful')">Грайливість</button>
+<button class="emotion-btn" onclick="addFlower('calm')">Спокій</button>
+<button class="emotion-btn" onclick="addFlower('tender')">Ніжність</button>
+<button class="emotion-btn" onclick="addFlower('confidence')">Впевненість</button>
+<button class="emotion-btn" onclick="addFlower('pride')">Гордість</button>
+<button class="emotion-btn" onclick="addFlower('inspiration')">Натхнення</button>
+<button class="emotion-btn" onclick="addFlower('anxiety')">Тривога</button>
+<button class="emotion-btn" onclick="addFlower('sadness')">Сум</button>
+
+</div>
+
+<div>
+
+<div id="scene">
+<img id="vase" src="https://i.postimg.cc/3wpJD6v7/kosik.png" style="width:720px;">
+</div>
+
+<div id="message">Оберіть емоції 🌷</div>
+<div class="counter">Квітів: <span id="flowerCount">0</span></div>
+
+</div>
+
+</div>
+
+<script>
+
+const flowers = {
+joy:{img:"https://i.postimg.cc/L5tbgVyT/sonasnik.png"},
+surprise:{img:"https://i.postimg.cc/Hnwh8tS8/1orhidea.png"},
+love:{img:"https://i.postimg.cc/FzyBkxP3/1roza.png"},
+playful:{img:"https://i.postimg.cc/nrbWLW1D/1gerbera.png"},
+calm:{img:"https://i.postimg.cc/7h3WJNBg/1romaska.png"},
+tender:{img:"https://i.postimg.cc/Hnwh8tSM/1pion-2.png"},
+confidence:{img:"https://i.postimg.cc/zvZQfQkR/1anturium.png"},
+pride:{img:"https://i.postimg.cc/qqs56Gmz/1llilia.png"},
+inspiration:{img:"https://i.postimg.cc/PqYLWNw3/1tul'pan.png"},
+anxiety:{img:"https://i.postimg.cc/mkY51Sdz/1mimoza.png"},
+sadness:{img:"https://i.postimg.cc/HnDNLNtM/1gortenzia.png"}
+};
+
+const scene = document.getElementById("scene");
+let flowerCount = 0;
+
+const positions = [
+{x:-180,r:-30},
+{x:-150,r:-24},
+{x:-120,r:-18},
+{x:-90,r:-12},
+{x:-60,r:-8},
+{x:-30,r:-4},
+{x:0,r:0},
+{x:30,r:4},
+{x:60,r:8},
+{x:90,r:12},
+{x:110,r:18},
+{x:-200,r:24},
+{x:-280,r:30}
+];
+
+function addFlower(type){
+
+const f = flowers[type];
+const img = document.createElement("img");
+
+img.src = f.img;
+img.className = "flower";
+
+const p = positions[flowerCount % positions.length];
+
+img.style.left = `calc(50% + ${p.x}px)`;
+img.style.bottom = "120px";
+img.style.height = (260 + Math.random()*170) + "px";
+img.style.width = "auto";
+img.style.setProperty("--rotation", `${p.r}deg`);
+
+scene.appendChild(img);
+
+requestAnimationFrame(()=>{
+img.classList.add("grow");
+});
+
+flowerCount++;
+
+document.getElementById("flowerCount").textContent = flowerCount;
+updateMessage();
+}
+
+function clearBouquet(){
+document.querySelectorAll(".flower").forEach(f=>f.remove());
+flowerCount = 0;
+document.getElementById("flowerCount").textContent = 0;
+document.getElementById("message").textContent = "Оберіть емоції 🌷";
+}
+
+function updateMessage(){
+
+if(flowerCount < 3){
+document.getElementById("message").textContent = "Ваш букет тільки починає розквітати 🌱";
+}
+else if(flowerCount < 6){
+document.getElementById("message").textContent = "Букет стає яскравішим 🌸";
+}
+else if(flowerCount < 10){
+document.getElementById("message").textContent = "Справжній сад емоцій 🌺";
+}
+else{
+document.getElementById("message").textContent = "Неймовірний букет 💐";
+}
+
+}
+
+</script>
+
+</body>
+</html>
